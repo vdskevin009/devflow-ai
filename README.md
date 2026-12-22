@@ -1,49 +1,63 @@
 # DevFlow AI
 
-A free feature-request workbench that produces structured, editable implementation briefs.
+Turn a feature request into an editable Markdown brief with a user story, acceptance criteria, implementation tasks and a test plan. The Blazor WebAssembly app runs a deterministic C# template in your browser. It makes no AI model calls and needs no account or API key to create a brief.
 
-[Open the app](https://vdskevin009.github.io/devflow-ai/) · [CI](https://github.com/vdskevin009/devflow-ai/actions) · [Phone workflow](docs/PHONE-WORKFLOW.md)
+[Try the app](https://vdskevin009.github.io/devflow-ai/) · [C# planner](src/Core/Planning.cs) · [Domain tests](tests/Core.Tests/Program.cs) · [CI runs](https://github.com/vdskevin009/devflow-ai/actions/workflows/ci.yml)
 
-## MVP features
+## Try a CSV export
 
-Deterministic requirement generation; feature-specific CSV/auth/search/notification checklists; editable Markdown; local saved drafts; Markdown download; explicit GitHub issue draft link.
+In **Describe the feature**, enter the following request and select **Create requirements**.
+
+| Field | Example |
+| --- | --- |
+| Feature title | Export CSV |
+| What should it do? | Export filtered records to CSV |
+| Who is it for? | an organizer |
+| Constraints | Free only |
+
+The planner checks the **description** for keywords. `export` or `csv` triggers the export rules. The word `filtered` also matches `filter`, so the brief includes search requirements. Here are three lines from **Requirements to review**.
+
+> - Export the selected dataset with a header row and UTF-8 encoding.
+> - Honor the current filters and document the exported columns.
+> - Provide a clear-filters action and a no-results state.
+
+Try removing “filtered” and generating the brief again. The export requirements stay and the search rules drop out. The planner also recognizes sign-in and notification requests through terms such as `login` and `remind`.
+
+Treat the suggestions as a starting point. For example, replace a generic acceptance criterion with “Given eight records and a filter matching three, the downloaded CSV contains one header and exactly those three records.”
+
+## Save or share a brief
+
+- **Save draft** keeps up to 30 drafts in this browser profile. Saving under the same title replaces the previous draft. Browser storage can be cleared, and other apps on the same `github.io` origin can access it. Keep sensitive data out of drafts.
+- **Download Markdown** saves the full brief as `requirements.md`.
+- **Prepare GitHub draft** creates a link for the selected `owner/repository`. Check the destination and remove private text before opening it. **Review on GitHub** sends the title and body to GitHub in the URL. You submit the issue manually.
+
+Prepare the link again after editing. For bodies longer than 4,500 characters, the link includes only the first 4,500 and a truncation notice. If the draft is truncated or your browser rejects the URL, paste the full downloaded Markdown into the issue before submitting.
 
 ## Run locally
 
-Install the SDK pinned in global.json: .NET 11 RC1 (11.0.100-rc.1.26425.128). This is a prerelease SDK; update the SDK and ASP.NET package versions together after testing.
+Install the .NET SDK `11.0.101` pinned in [global.json](global.json). The web project uses [ASP.NET Core packages `11.0.1`](src/Web/Web.csproj). Upgrade and test the SDK and packages together.
 
 ```sh
 dotnet run --project src/Web
-# Meaningful domain tests, using a dependency-free executable harness:
+```
+
+From the repository root, run the executable test harness and publish a release build.
+
+```sh
 dotnet run --project tests/Core.Tests -c Release
 dotnet publish src/Web -c Release -o artifacts/site
 ```
 
-The harness exits nonzero on a failed assertion. It is deliberately run with **dotnet run**, not dotnet test.
+The harness uses `dotnet run` and exits with a nonzero status on a failed assertion. It covers CSV formula injection, authorization, reminders, URL encoding and input validation.
 
-## Repository layout
+## Architecture and delivery
 
-- src/Core: domain rules and calculations
-- src/Web: responsive Blazor WebAssembly UI, persistence adapter and PWA assets
-- tests/Core.Tests: executable domain tests
-- docs: architecture, roadmap and phone instructions
-- .github/workflows/ci.yml: PR checks and main-branch deployment
-- scripts/setup.sh: Linux cloud environment setup
+The [planner](src/Core/Planning.cs) validates the request, builds Markdown and encodes the GitHub draft URL. The [Blazor dashboard](src/Web/Dashboard.razor) handles editing and uses a [browser adapter](src/Web/wwwroot/app.js) for storage and downloads. The static app requires no application server, database or paid API. It includes no analytics or third-party scripts.
 
-## Hosting and delivery
+[GitHub Actions](.github/workflows/ci.yml) runs the domain tests and publishes the Blazor build on pull requests. It sets the `/devflow-ai/` base path before publishing so the offline asset hashes match the deployed files. Successful runs on `main` deploy to GitHub Pages.
 
-Public GitHub repository + GitHub Pages. No server, database, paid AI API or paid infrastructure. Standard public-repository GitHub-hosted runners are used. Changes on a feature branch go through a PR; merge to main builds, tests and deploys. Manual redeploy: Actions → Build, test and deploy → Run workflow → main.
+- Set **Settings → Pages → Source** to **GitHub Actions**. To redeploy, choose **Actions → Build, test and deploy → Run workflow** and select `main`.
+- To roll back, revert the problematic merge in a new pull request. Merging the revert triggers a fresh deployment.
+- The service worker caches offline assets after the first successful load. Close all app tabs and reopen the site to activate a waiting update.
 
-Pages source must be **GitHub Actions** in Settings → Pages. The build changes the base href before publishing so offline integrity hashes match the Pages subpath. Rollback by reverting the problematic merge in a new PR; the revert deployment replaces the current build.
-
-## Honest limitations
-
-No AI model is called in this MVP. Generated acceptance criteria are starting points and require refinement. GitHub draft links send title/body in the URL; submission is manual. Long bodies are truncated with an explicit notice; use downloaded Markdown for full content.
-
-Browser storage is scoped to the origin and profile, not a security boundary between apps on the same github.io origin. Do not store sensitive production data. There are no analytics or third-party scripts. Offline assets are cached after a successful first load; close all app tabs and reopen after a new deployment to activate the waiting service worker.
-
-## Next steps
-
-Authenticated GitHub App integration; AI requirement refinement; PR reviews; test generation; release-note drafts.
-
-See [architecture](docs/ARCHITECTURE.md).
+See the [architecture](docs/ARCHITECTURE.md), [requirements and proposed integrations](REQUIREMENTS.md), [Linux setup script](scripts/setup.sh) and [phone workflow](docs/PHONE-WORKFLOW.md).

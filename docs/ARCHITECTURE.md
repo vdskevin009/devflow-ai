@@ -22,7 +22,7 @@ The executable harness tests domain boundaries and known scenarios. Release publ
 
 ## Deployment
 
-GitHub Actions builds a versioned Pages artifact. A separate job uses pages:write and id-token:write only after build success. Main deploys through the github-pages environment. Pull requests get read-only permissions. Dependency versions are pinned; review updates to .NET RC versions before merging.
+GitHub Actions builds a versioned Pages artifact. A separate job uses pages:write and id-token:write only after build success. Main deploys through the github-pages environment. Pull requests get read-only permissions. The build pins .NET SDK `11.0.101` and ASP.NET Core packages `11.0.1`. Review SDK and package upgrades together and verify the Release build before merging.
 
 ## Roadmap
 
