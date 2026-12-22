@@ -35,7 +35,7 @@ Prepare the link again after editing. For bodies longer than 4,500 characters, t
 
 ## Run locally
 
-Install the .NET 11 RC1 SDK (`11.0.100-rc.1.26425.128`) specified in [global.json](global.json). Test upgrades to the prerelease SDK and ASP.NET packages together.
+Install the .NET SDK `11.0.101` pinned in [global.json](global.json). The web project uses [ASP.NET Core packages `11.0.1`](src/Web/Web.csproj). Upgrade and test the SDK and packages together.
 
 ```sh
 dotnet run --project src/Web

@@ -39,7 +39,7 @@ Rules:
 | DF-TECH-001 | Active stack is Blazor WebAssembly with domain logic in `src/Core` and UI in `src/Web`. | Verified | Current repository layout. |
 | DF-TECH-002 | CI must build, run the executable domain test harness and publish before deployment. | Verified | Current delivery contract. |
 | DF-TECH-003 | GitHub Pages is the deployment target and the current MVP requires no server, database or paid AI API. | Verified | Current architecture. |
-| DF-TECH-004 | .NET 11 prerelease SDK/package versions must be changed together and tested. | Accepted | Stability constraint. |
+| DF-TECH-004 | Upgrade and test the .NET 11 SDK and ASP.NET Core packages together. | Accepted | The build now pins SDK `11.0.101` and packages `11.0.1`. |
 | DF-TECH-005 | Browser-local drafts must not be treated as secure storage for sensitive data. | Verified | Current limitation. |
 
 ## Roadmap requirements
@@ -60,6 +60,7 @@ Rules:
 |---|---|---|
 | 2026-09-26 | Establish `REQUIREMENTS.md` as the canonical requirement source. | Accepted |
 | 2026-09-26 | Baseline against `f281cf79235641a2bdacbbf5b0c6b831be931e8c`. | Accepted |
+| 2026-12-22 | Replace the RC1 SDK and packages together with stable .NET releases to resolve the NuGet audit failure during publish (DF-TECH-004). | Accepted |
 
 ## Maintenance checklist
 
